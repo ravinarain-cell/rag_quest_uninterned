@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MWI Investigation Platform</title>
+  <style>
+    :root {
+      --bg: #070a12;
+      --bg-elev: #0c1220;
+      --card: #101727;
+      --card-2: #151e32;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --doc: #c084fc;
+      --sql: #60a5fa;
+      --log: #fbbf24;
+      --email: #34d399;
+      --slack: #f472b6;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.22); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.38); }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(56, 189, 248, 0.11), transparent 60%),
+        radial-gradient(700px 380px at 90% -5%, rgba(99, 102, 241, 0.10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 24px 56px;
+    }
+
+    /* Top Nav */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #06101f;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .health-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .health-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 3px;
+      border-radius: 10px;
+      gap: 2px;
+    }
+    .mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 7px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--card-2);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+    }
+    .nav-link {
+      color: var(--text-soft);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+    }
+    .nav-link:hover { border-color: var(--border-strong); color: #fff; }
+
+    /* Command Box */
+    .command-card {
+      background: rgba(16, 23, 39, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32);
+      margin-bottom: 14px;
+    }
+    .command-card textarea {
+      width: 100%;
+      min-height: 72px;
+      resize: vertical;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.5;
+      outline: none;
+    }
+    .command-card textarea::placeholder { color: #5b6b86; }
+    .command-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 12px;
+      margin-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .sample-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip-btn {
+      background: var(--bg-elev);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.77rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .chip-btn:hover { color: var(--text); border-color: rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.08); }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select {
+      background: var(--bg-elev);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+    .btn-run {
+      background: linear-gradient(135deg, var(--accent), #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      transition: transform 0.08s, opacity 0.15s;
+    }
+    .btn-run:hover:not(:disabled) { opacity: 0.93; }
+    .btn-run:active { transform: translateY(1px); }
+    .btn-run:disabled { opacity: 0.55; cursor: wait; }
+
+    /* Status line */
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 4px 2px 16px;
+      min-height: 20px;
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid var(--border-strong);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .spinner.active { display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+    .kpi-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.08rem; font-weight: 700; margin-top: 3px; display: flex; align-items: center; gap: 8px; }
+    .bar-track { height: 5px; background: var(--bg-elev); border-radius: 999px; margin-top: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--ok)); border-radius: 999px; }
+
+    /* Main Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(350px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1040px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .panel-title { font-size: 0.92rem; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+    .btn-ghost {
+      background: var(--bg-elev);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); color: #fff; }
+
+    /* Markdown Typography */
+    .prose {
+      font-size: 0.935rem;
+      color: #dbe5f5;
+      line-height: 1.72;
+      max-width: 78ch;
+    }
+    .prose h2, .prose h3, .prose h4 {
+      color: #ffffff;
+      margin: 20px 0 8px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+    }
+    .prose h2 { font-size: 1.08rem; border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+    .prose h3 { font-size: 0.98rem; color: #93c5fd; }
+    .prose h4 { font-size: 0.9rem; color: var(--muted); }
+    .prose h2:first-child, .prose h3:first-child { margin-top: 0; }
+    .prose p { margin: 8px 0 11px; }
+    .prose ul, .prose ol { margin: 6px 0 12px; padding-left: 20px; }
+    .prose li { margin: 5px 0; }
+    .prose hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    .prose strong { color: #ffffff; font-weight: 650; }
+    .prose code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.83em;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 5px;
+      color: #7dd3fc;
+    }
+    .prose table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0;
+      font-size: 0.84rem;
+    }
+    .prose th, .prose td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .prose th { background: var(--bg-elev); color: var(--muted); font-weight: 600; }
+
+    /* Citation Pills */
+    .cite-pill {
+      display: inline-flex;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      margin: 1px 2px;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.08s, filter 0.12s, box-shadow 0.12s;
+    }
+    .cite-pill:hover { filter: brightness(1.2); transform: translateY(-1px); }
+    .cite-pill.selected { box-shadow: 0 0 0 2px rgba(255,255,255,0.45); }
+    .cite-DOC { background: rgba(192, 132, 252, 0.14); color: var(--doc); border-color: rgba(192, 132, 252, 0.32); }
+    .cite-SQL { background: rgba(96, 165, 250, 0.14); color: var(--sql); border-color: rgba(96, 165, 250, 0.32); }
+    .cite-LOG { background: rgba(251, 191, 36, 0.14); color: var(--log); border-color: rgba(251, 191, 36, 0.32); }
+    .cite-EMAIL { background: rgba(52, 211, 153, 0.14); color: var(--email); border-color: rgba(52, 211, 153, 0.32); }
+    .cite-SLACK { background: rgba(244, 114, 182, 0.14); color: var(--slack); border-color: rgba(244, 114, 182, 0.32); }
+
+    /* Citations Tray */
+    .tray {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .tray-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .filter-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+    .filter-pill {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active { background: var(--card-2); color: var(--text); border-color: var(--accent); }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px 13px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      border-radius: 6px 6px 0 0;
+    }
+    .tab-btn.active { color: var(--text); background: var(--card-2); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .b-ok { background: rgba(16, 185, 129, 0.14); color: #34d399; }
+    .b-bad { background: rgba(239, 68, 68, 0.14); color: #f87171; }
+    .b-warn { background: rgba(245, 158, 11, 0.14); color: #fbbf24; }
+    .b-muted { background: rgba(148, 163, 184, 0.14); color: var(--muted); }
+
+    .clean-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .clean-table th, .clean-table td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
+    .clean-table th { color: var(--muted); font-size: 0.73rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+    /* Vertical Timeline */
+    .tl-wrap { position: relative; padding-left: 20px; border-left: 2px solid var(--border-strong); margin-left: 8px; }
+    .tl-item { position: relative; margin-bottom: 14px; padding-left: 12px; }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -26px;
+      top: 5px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--card);
+    }
+    .tl-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 3px; }
+    .tl-ts { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: #7dd3fc; font-weight: 600; }
+    .tl-body { font-size: 0.85rem; color: var(--text-soft); }
+
+    /* Sticky Inspector */
+    .inspector { position: sticky; top: 18px; }
+    .entity-search { display: flex; gap: 7px; margin-bottom: 12px; }
+    .entity-search input {
+      flex: 1;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.83rem;
+      outline: none;
+    }
+    .entity-search input:focus { border-color: var(--accent); }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 6px 12px;
+      font-size: 0.8rem;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+    }
+    .kv-k { color: var(--muted); font-weight: 600; }
+    .doc-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 13px;
+      font-size: 0.83rem;
+      line-height: 1.6;
+      max-height: 410px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text-soft);
+    }
+    details summary { cursor: pointer; font-size: 0.78rem; color: var(--muted); font-weight: 600; margin: 10px 0 6px; }
+    .empty-box {
+      color: var(--muted);
+      font-size: 0.84rem;
+      text-align: center;
+      padding: 24px 14px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+    }
+
+    /* Search mode panel */
+    .search-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .search-hit {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .search-hit-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="navbar">
+      <div class="brand">
+        <div class="logo-mark">MWI</div>
+        <div>
+          <h1 class="brand-title">MWI Enterprise Investigation Platform</h1>
+          <div class="brand-sub">BGE-M3 + BGE-Reranker-v2-m3 (FP16) • Read-Only SQLite/48k Logs • Gemini Grounded Synthesis</div>
+        </div>
+      </div>
+      <div class="nav-right">
+        <div id="healthPill" class="health-pill"><span class="health-dot"></span><span id="healthText">Checking status...</span></div>
+        <div class="mode-switch">
+          <button id="modeInvBtn" class="mode-btn active" onclick="setMode('investigate')">Investigate</button>
+          <button id="modeSearchBtn" class="mode-btn" onclick="setMode('search')">Hybrid Search</button>
+        </div>
+        <a class="nav-link" href="/docs" target="_blank">OpenAPI /docs</a>
+      </div>
+    </nav>
+
+    <!-- Command Composer -->
+    <section class="command-card">
+      <textarea id="qInput" placeholder="Ask an enterprise investigation question (Ctrl+Enter to run)..." onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter') runCurrentMode()">Investigate INC-2026-019: what caused the exposure, how long was the notification delay, and did it comply with MWI policy?</textarea>
+      <div class="command-footer">
+        <div class="sample-row">
+          <button class="chip-btn" onclick="setSample(0)">INC-2026-019 Breach</button>
+          <button class="chip-btn" onclick="setSample(1)">AG-09 / NovaTalent Fraud</button>
+          <button class="chip-btn" onclick="setSample(2)">CR-208 KYC Violation</button>
+          <button class="chip-btn" onclick="setSample(3)">CR-715 Audit Purge</button>
+          <button class="chip-btn" onclick="setSample(4)">CR-512 DMCA 3-Strike</button>
+        </div>
+        <div class="action-row">
+          <div id="searchFilters" class="search-controls" style="display:none;">
+            <select id="searchModeSel">
+              <option value="hybrid_rerank">Hybrid + Rerank</option>
+              <option value="hybrid">Hybrid RRF (k=60)</option>
+              <option value="dense_only">Dense (BGE-M3)</option>
+              <option value="bm25_only">BM25 Lexical</option>
+            </select>
+            <select id="searchSourceSel">
+              <option value="">All Sources</option>
+              <option value="document">Documents</option>
+              <option value="email">Emails</option>
+              <option value="slack">Slack</option>
+              <option value="sqlite">SQLite</option>
+              <option value="log">Logs</option>
+            </select>
+          </div>
+          <select id="roleSelect">
+            <option value="investigator">Role: Investigator</option>
+            <option value="standard_employee">Role: Standard Employee (RBAC)</option>
+          </select>
+          <button id="runBtn" class="btn-run" onclick="runCurrentMode()">Investigate</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-line">
+      <span id="spinner" class="spinner"></span>
+      <span id="statusText">Ready. Press Ctrl+Enter or click Investigate.</span>
+    </div>
+
+    <!-- Investigation Results -->
+    <div id="investigateView" style="display:none;">
+      <div id="kpiGrid" class="kpi-grid"></div>
+      <div class="workspace">
+        <div>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Grounded Investigation Report</h2>
+              <button class="btn-ghost" onclick="copyReport()">Copy Markdown</button>
+            </div>
+            <div id="answerRendered" class="prose"></div>
+            <div class="tray">
+              <div class="tray-top">
+                <span class="kpi-label">Verified Citations</span>
+                <div id="citeFilters" class="filter-pills"></div>
+              </div>
+              <div id="citationPills"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="switchTab('tabLedger', this)">Investigation Ledger</button>
+              <button class="tab-btn" onclick="switchTab('tabTimeline', this)">UTC Timeline</button>
+              <button class="tab-btn" onclick="switchTab('tabTraces', this)">Tool Traces &amp; Plan</button>
+            </div>
+            <div id="tabLedger" class="tab-panel active"><div id="ledgerBox"></div></div>
+            <div id="tabTimeline" class="tab-panel"><div id="timelineBox"></div></div>
+            <div id="tabTraces" class="tab-panel"><div id="traceBox"></div></div>
+          </section>
+        </div>
+
+        <aside class="panel inspector">
+          <div class="panel-head">
+            <h3 class="panel-title">Evidence &amp; Entity Inspector</h3>
+          </div>
+          <div class="entity-search">
+            <input id="entityInput" type="text" placeholder="Lookup entity (CR-208, EMP-015, AG-09, INC-2026-019)" onkeydown="if(event.key==='Enter') lookupEntity()" />
+            <button class="btn-ghost" onclick="lookupEntity()">Resolve</button>
+          </div>
+          <div id="inspectorContent">
+            <div class="empty-box">Click any citation pill in the report or look up an entity ID to inspect raw records.</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Hybrid Search View -->
+    <div id="searchView" style="display:none;">
+      <div class="workspace">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title" id="searchHeading">Hybrid Search Results</h2>
+          </div>
+          <div id="searchResultsBox"></div>
+        </section>
+        <aside class="panel inspector">
+          <div class="panel-head"><h3 class="panel-title">Evidence Inspector</h3></div>
+          <div id="searchInspector"><div class="empty-box">Click any citation badge to inspect the underlying record.</div></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLES = [
+      "Investigate INC-2026-019: what caused the exposure, how long was the notification delay, and did it comply with MWI policy?",
+      "Reconcile payouts, ad-split percentages, fraud override OVR-104, and the HDFC fraud alert for NovaTalent Agency (AG-09) creators CR-601, CR-602, and CR-603.",
+      "Which creator received a PAID payout despite having PENDING KYC status, what was the amount, and who approved it?",
+      "Reconstruct what happened around creator CR-715 (PixelQueen) and employee EMP-054 in November 2026.",
+      "How many DMCA strikes led to CR-512 (VortexPlays) receiving a 7-day suspension, who were the claimants, and which logs/emails confirm enforcement?"
+    ];
+
+    let activeMode = 'investigate';
+    let lastRawMarkdown = '';
+    let lastCitations = [];
+    let activeCitation = null;
+
+    async function loadHealth() {
+      try {
+        const res = await fetch('/health');
+        const d = await res.json();
+        document.getElementById('healthText').textContent =
+          `${d.chunks_indexed} chunks • ${d.entities_indexed} entities • ${Math.round(d.gpu_memory_mb?.allocated_mb || 0)} MB VRAM`;
+      } catch {
+        document.getElementById('healthText').textContent = 'API Offline';
+      }
+    }
+    loadHealth();
+
+    function setMode(m) {
+      activeMode = m;
+      document.getElementById('modeInvBtn').classList.toggle('active', m === 'investigate');
+      document.getElementById('modeSearchBtn').classList.toggle('active', m === 'search');
+      document.getElementById('searchFilters').style.display = m === 'search' ? 'flex' : 'none';
+      document.getElementById('runBtn').textContent = m === 'investigate' ? 'Investigate' : 'Search';
+      document.getElementById('investigateView').style.display = m === 'investigate' && lastRawMarkdown ? 'block' : 'none';
+      document.getElementById('searchView').style.display = m === 'search' && document.getElementById('searchResultsBox').innerHTML ? 'block' : 'none';
+    }
+
+    function setSample(i) { document.getElementById('qInput').value = SAMPLES[i]; }
+
+    function runCurrentMode() {
+      if (activeMode === 'investigate') runInvestigation();
+      else runSearch();
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function citationPillHtml(cit) {
+      const m = cit.match(/^\[(DOC|SQL|LOG|EMAIL|SLACK):/);
+      const kind = m ? m[1] : 'SQL';
+      const sel = activeCitation === cit ? ' selected' : '';
+      const safeAttr = escapeHtml(cit).replace(/'/g, '&#39;');
+      return `<span class="cite-pill cite-${kind}${sel}" onclick="inspectCitation('${safeAttr}')">${escapeHtml(cit)}</span>`;
+    }
+
+    function formatInlineText(rawText) {
+      let html = escapeHtml(rawText);
+      html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+      html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      html = html.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+      html = html.replace(/\[((?:DOC|SQL|LOG|EMAIL|SLACK):[^\]]+)\]/g, (full, inner) => {
+        const parts = inner.split(/\s*[,;]\s*/).filter(p => /^(DOC|SQL|LOG|EMAIL|SLACK):/.test(p));
+        if (!parts.length) return citationPillHtml('[' + inner + ']');
+        return parts.map(p => citationPillHtml('[' + p.trim() + ']')).join(' ');
+      });
+      return html;
+    }
+
+    function renderMarkdown(md) {
+      const lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+      let out = [];
+      let inUl = false, inOl = false, inTable = false;
+
+      const closeLists = () => {
+        if (inUl) { out.push('</ul>'); inUl = false; }
+        if (inOl) { out.push('</ol>'); inOl = false; }
+      };
+      const closeTable = () => {
+        if (inTable) { out.push('</tbody></table>'); inTable = false; }
+      };
+
+      for (let i = 0; i < lines.length; i++) {
+        const trimmed = lines[i].trim();
+        if (!trimmed) { closeLists(); closeTable(); continue; }
+        if (/^---+$/.test(trimmed)) { closeLists(); closeTable(); out.push('<hr />'); continue; }
+
+        // Markdown tables
+        if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+          closeLists();
+          const cells = trimmed.slice(1, -1).split('|').map(c => c.trim());
+          if (cells.every(c => /^:?-{2,}:?$/.test(c))) continue; // skip separator row
+          if (!inTable) {
+            out.push('<table><thead><tr>' + cells.map(c => `<th>${formatInlineText(c)}</th>`).join('') + '</tr></thead><tbody>');
+            inTable = true;
+          } else {
+            out.push('<tr>' + cells.map(c => `<td>${formatInlineText(c)}</td>`).join('') + '</tr>');
+          }
+          continue;
+        }
+        closeTable();
+
+        const hMatch = trimmed.match(/^(#{1,4})\s+(.*)$/);
+        if (hMatch) {
+          closeLists();
+          const lvl = Math.min(4, Math.max(2, hMatch[1].length));
+          out.push(`<h${lvl}>${formatInlineText(hMatch[2])}</h${lvl}>`);
+          continue;
+        }
+        const ulMatch = trimmed.match(/^[-*•]\s+(.*)$/);
+        if (ulMatch) {
+          if (inOl) { out.push('</ol>'); inOl = false; }
+          if (!inUl) { out.push('<ul>'); inUl = true; }
+          out.push(`<li>${formatInlineText(ulMatch[1])}</li>`);
+          continue;
+        }
+        const olMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+        if (olMatch) {
+          if (inUl) { out.push('</ul>'); inUl = false; }
+          if (!inOl) { out.push('<ol>'); inOl = true; }
+          out.push(`<li>${formatInlineText(olMatch[1])}</li>`);
+          continue;
+        }
+        closeLists();
+        out.push(`<p>${formatInlineText(trimmed)}</p>`);
+      }
+      closeLists();
+      closeTable();
+      return out.join('\n');
+    }
+
+    function switchTab(panelId, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(panelId).classList.add('active');
+    }
+
+    function copyReport() {
+      if (!lastRawMarkdown) return;
+      navigator.clipboard.writeText(lastRawMarkdown);
+      document.getElementById('statusText').textContent = 'Copied Markdown report to clipboard.';
+    }
+
+    function renderCitationTray(filterKind = 'ALL') {
+      const kinds = ['ALL', 'DOC', 'SQL', 'LOG', 'EMAIL', 'SLACK'];
+      document.getElementById('citeFilters').innerHTML = kinds.map(k => {
+        const cnt = k === 'ALL' ? lastCitations.length : lastCitations.filter(c => c.startsWith('[' + k + ':')).length;
+        if (k !== 'ALL' && cnt === 0) return '';
+        return `<button class="filter-pill ${filterKind === k ? 'active' : ''}" onclick="renderCitationTray('${k}')">${k} (${cnt})</button>`;
+      }).join('');
+
+      const list = filterKind === 'ALL' ? lastCitations : lastCitations.filter(c => c.startsWith('[' + filterKind + ':'));
+      document.getElementById('citationPills').innerHTML = list.length
+        ? list.map(citationPillHtml).join(' ')
+        : '<span class="brand-sub">No citations in this category.</span>';
+    }
+
+    async function inspectCitation(cit) {
+      activeCitation = cit;
+      if (lastCitations.length) renderCitationTray();
+      const targetId = activeMode === 'investigate' ? 'inspectorContent' : 'searchInspector';
+      const box = document.getElementById(targetId);
+      box.innerHTML = `<div class="empty-box">Loading ${escapeHtml(cit)}...</div>`;
+      try {
+        const resp = await fetch('/evidence?citation=' + encodeURIComponent(cit));
+        const data = await resp.json();
+        if (!resp.ok) {
+          box.innerHTML = `<div class="empty-box">${escapeHtml(data.detail || 'Record not found')}</div>`;
+          return;
+        }
+        const metaRows = [
+          ['Citation', data.citation || cit],
+          ['Source', `${data.source_type || '-'} / ${data.source_name || data.raw_payload?.log_file || '-'}`],
+          ['Timestamp', data.timestamp_utc || data.raw_payload?.timestamp_utc || 'N/A'],
+        ];
+        const bodyText = data.normalized_text || JSON.stringify(data.raw_payload || data, null, 2);
+        const rawJson = data.raw_payload ? JSON.stringify(data.raw_payload, null, 2) : '';
+        box.innerHTML = `
+          <div class="kv-grid">
+            ${metaRows.map(([k, v]) => `<div class="kv-k">${escapeHtml(k)}</div><div>${escapeHtml(v)}</div>`).join('')}
+          </div>
+          <div class="doc-box">${escapeHtml(bodyText)}</div>
+          ${rawJson ? `<details><summary>View Original Raw Record (JSON)</summary><div class="doc-box" style="max-height:220px;">${escapeHtml(rawJson)}</div></details>` : ''}
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="empty-box">Error: ${escapeHtml(err)}</div>`;
+      }
+    }
+
+    async function lookupEntity(presetId) {
+      const input = document.getElementById('entityInput');
+      const id = (presetId || input.value).trim();
+      if (!id) return;
+      input.value = id;
+      const box = document.getElementById('inspectorContent');
+      box.innerHTML = `<div class="empty-box">Resolving ${escapeHtml(id)}...</div>`;
+      try {
+        const resp = await fetch('/entities/' + encodeURIComponent(id));
+        const data = await resp.json();
+        if (!resp.ok) {
+          box.innerHTML = `<div class="empty-box">${escapeHtml(data.detail || 'Entity not found')}</div>`;
+          return;
+        }
+        const ent = data.entity || {};
+        const cites = (data.citations || []).slice(0, 12).map(citationPillHtml).join(' ');
+        const neighbors = (data.neighbors || []).slice(0, 12).map(n =>
+          `<li><code>${escapeHtml(n.relation)}</code> → <a href="#" style="color:var(--accent);text-decoration:none;font-weight:600;" onclick="lookupEntity('${escapeHtml(n.entity_id)}');return false;">${escapeHtml(n.entity_id)}</a> <span style="color:var(--muted)">(${escapeHtml(n.match_type)}, ${n.confidence})</span></li>`
+        ).join('');
+        box.innerHTML = `
+          <div class="kv-grid">
+            <div class="kv-k">Entity</div><div><strong>${escapeHtml(ent.entity_id)}</strong> (${escapeHtml(ent.entity_type)})</div>
+            <div class="kv-k">Name</div><div>${escapeHtml(ent.canonical_name)}</div>
+            <div class="kv-k">Aliases</div><div>${escapeHtml((ent.aliases || []).join(', ') || '-')}</div>
+          </div>
+          <div class="doc-box" style="max-height:170px;">${escapeHtml(JSON.stringify(ent.attributes || {}, null, 2))}</div>
+          ${neighbors ? `<details open><summary>Entity Graph Links (${(data.neighbors||[]).length})</summary><ul style="margin:4px 0 8px;padding-left:18px;font-size:0.81rem;">${neighbors}</ul></details>` : ''}
+          ${cites ? `<div style="margin-top:8px;">${cites}</div>` : ''}
+        `;
+      } catch (err) {
+        box.innerHTML = `<div class="empty-box">Error: ${escapeHtml(err)}</div>`;
+      }
+    }
+
+    async function runInvestigation() {
+      const btn = document.getElementById('runBtn');
+      const spinner = document.getElementById('spinner');
+      const status = document.getElementById('statusText');
+      const query = document.getElementById('qInput').value.trim();
+      if (!query) return;
+
+      btn.disabled = true;
+      spinner.classList.add('active');
+      status.textContent = 'Running multi-hop query planner, SQL/log tools, BGE-M3 + BGE-Reranker, and guardrail checks...';
+
+      try {
+        const resp = await fetch('/investigate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, user_role: document.getElementById('roleSelect').value })
+        });
+        const data = await resp.json();
+        document.getElementById('searchView').style.display = 'none';
+        document.getElementById('investigateView').style.display = 'block';
+
+        const v = data.verification || {};
+        const supPct = Math.round((v.support_score ?? 0) * 100);
+        lastRawMarkdown = data.answer || '';
+        lastCitations = data.citations || [];
+
+        document.getElementById('kpiGrid').innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Grounding Status</div>
+            <div class="kpi-val">${data.abstained ? '<span class="badge b-warn">Abstained</span>' : '<span class="badge b-ok">Grounded</span>'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Citation Existence</div>
+            <div class="kpi-val">${v.all_citations_exist ? '<span class="badge b-ok">100% Verified</span>' : '<span class="badge b-bad">Unverified Filtered</span>'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Evidence Support</div>
+            <div class="kpi-val">${supPct}% <span style="font-size:0.78rem;color:var(--muted);font-weight:500;">(${lastCitations.length} citations)</span></div>
+            <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, supPct)}%"></div></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">End-to-End Latency</div>
+            <div class="kpi-val">${((data.latency_ms || 0) / 1000).toFixed(2)}s</div>
+          </div>
+        `;
+
+        document.getElementById('answerRendered').innerHTML = renderMarkdown(lastRawMarkdown);
+        renderCitationTray('ALL');
+
+        // Ledger
+        const ledger = data.ledger || [];
+        document.getElementById('ledgerBox').innerHTML = ledger.length ? `
+          <table class="clean-table">
+            <thead><tr><th>Status</th><th>Claim &amp; Provenance</th></tr></thead>
+            <tbody>
+              ${ledger.slice(0, 12).map(l => {
+                const cls = l.verification_status === 'CONFIRMED' ? 'b-ok'
+                  : l.verification_status === 'CONTRADICTED' ? 'b-bad'
+                  : l.verification_status === 'INFERRED' ? 'b-warn' : 'b-muted';
+                const cites = (l.source_identifiers || []).slice(0, 4).map(citationPillHtml).join(' ');
+                return `<tr>
+                  <td><span class="badge ${cls}">${escapeHtml(l.verification_status)}</span></td>
+                  <td>${escapeHtml(l.claim)}<div style="margin-top:4px;">${cites}</div></td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        ` : '<div class="empty-box">No ledger entries recorded.</div>';
+
+        // Timeline
+        const tl = data.timeline || [];
+        document.getElementById('timelineBox').innerHTML = tl.length ? `
+          <div class="tl-wrap">
+            ${tl.slice(0, 25).map(ev => `
+              <div class="tl-item">
+                <div class="tl-head">
+                  <span class="tl-ts">${escapeHtml(ev.timestamp_utc)}</span>
+                  <span class="badge b-muted">${escapeHtml(ev.source_type)}</span>
+                  ${citationPillHtml(ev.citation)}
+                </div>
+                <div class="tl-body">${escapeHtml(ev.summary)}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '<div class="empty-box">No chronological timeline events linked.</div>';
+
+        // Traces
+        const traces = data.tool_traces || [];
+        document.getElementById('traceBox').innerHTML = traces.length ? `
+          <table class="clean-table">
+            <thead><tr><th>Step</th><th>Tool</th><th>Status</th><th>Hits</th><th>ms</th></tr></thead>
+            <tbody>
+              ${traces.map(t => `
+                <tr>
+                  <td><code>${escapeHtml(t.step_id)}</code></td>
+                  <td><strong>${escapeHtml(t.tool)}</strong></td>
+                  <td><span class="badge ${t.status === 'ok' ? 'b-ok' : 'b-bad'}">${escapeHtml(t.status)}</span></td>
+                  <td>${t.result_count}</td>
+                  <td>${Math.round(t.latency_ms)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        ` : '<div class="empty-box">No tool traces recorded.</div>';
+
+        if (lastCitations.length) inspectCitation(lastCitations[0]);
+        status.textContent = `Completed in ${((data.latency_ms || 0) / 1000).toFixed(2)}s with ${lastCitations.length} verified citation(s).`;
+        loadHealth();
+      } catch (err) {
+        status.textContent = 'Request failed: ' + err;
+      } finally {
+        btn.disabled = false;
+        spinner.classList.remove('active');
+      }
+    }
+
+    async function runSearch() {
+      const btn = document.getElementById('runBtn');
+      const spinner = document.getElementById('spinner');
+      const status = document.getElementById('statusText');
+      const q = document.getElementById('qInput').value.trim();
+      if (!q) return;
+
+      btn.disabled = true;
+      spinner.classList.add('active');
+      status.textContent = 'Running hybrid retrieval...';
+      try {
+        const params = new URLSearchParams({
+          q,
+          mode: document.getElementById('searchModeSel').value,
+          user_role: document.getElementById('roleSelect').value,
+          top_k: '12'
+        });
+        const src = document.getElementById('searchSourceSel').value;
+        if (src) params.set('source_type', src);
+
+        const resp = await fetch('/search?' + params.toString());
+        const data = await resp.json();
+        document.getElementById('investigateView').style.display = 'none';
+        document.getElementById('searchView').style.display = 'block';
+        document.getElementById('searchHeading').textContent = `Search Results (${data.returned_count} of ${data.stage1_count} candidates)`;
+
+        document.getElementById('searchResultsBox').innerHTML = (data.results || []).map((r, idx) => `
+          <div class="search-hit">
+            <div class="search-hit-head">
+              <div><strong>#${idx + 1}</strong> ${citationPillHtml(r.citation)} <span class="badge b-muted">${escapeHtml(r.granularity)}</span></div>
+              <div style="font-size:0.76rem;color:var(--muted);">
+                ${r.rerank_score != null ? `Rerank: <strong>${r.rerank_score}</strong> • ` : ''}RRF: ${r.rrf_score}
+              </div>
+            </div>
+            <div style="font-size:0.86rem;color:var(--text-soft);">${escapeHtml(r.text.slice(0, 360))}${r.text.length > 360 ? '...' : ''}</div>
+          </div>
+        `).join('') || '<div class="empty-box">No matching chunks found.</div>';
+
+        if ((data.results || []).length) inspectCitation(data.results[0].citation);
+        status.textContent = `Returned ${data.returned_count} ranked chunks (${data.mode}).`;
+      } catch (err) {
+        status.textContent = 'Search failed: ' + err;
+      } finally {
+        btn.disabled = false;
+        spinner.classList.remove('active');
+      }
+    }
+  </script>
+</body>
+</html>

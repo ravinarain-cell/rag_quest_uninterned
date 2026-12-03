@@ -1,0 +1,20 @@
+# Environment & secrets
+.env
+*.local
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+
+# Dataset & large generated artifacts
+data/
+artifacts/analytical_mwi.db*
+artifacts/ingested/
+artifacts/entities/
+artifacts/index/
+artifacts/investigation_audit.jsonl
+!artifacts/evaluation_report.json

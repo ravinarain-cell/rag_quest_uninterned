@@ -1,0 +1,404 @@
+{
+  "ablation_study": [
+    {
+      "mode": "bm25_only",
+      "num_queries": 12,
+      "recall@10": 0.5722,
+      "precision@10": 0.2083,
+      "mrr": 0.75,
+      "ndcg@10": 0.5415,
+      "avg_latency_ms": 11.5,
+      "gpu_memory_mb": {
+        "allocated_mb": 2166.07,
+        "reserved_mb": 2178.0,
+        "peak_allocated_mb": 2166.07
+      }
+    },
+    {
+      "mode": "dense_only",
+      "num_queries": 12,
+      "recall@10": 0.5764,
+      "precision@10": 0.2083,
+      "mrr": 0.6944,
+      "ndcg@10": 0.5359,
+      "avg_latency_ms": 117.53,
+      "gpu_memory_mb": {
+        "allocated_mb": 2174.19,
+        "reserved_mb": 2200.0,
+        "peak_allocated_mb": 2175.33
+      }
+    },
+    {
+      "mode": "hybrid",
+      "num_queries": 12,
+      "recall@10": 0.5931,
+      "precision@10": 0.2167,
+      "mrr": 0.7917,
+      "ndcg@10": 0.5726,
+      "avg_latency_ms": 55.63,
+      "gpu_memory_mb": {
+        "allocated_mb": 2174.19,
+        "reserved_mb": 2200.0,
+        "peak_allocated_mb": 2175.33
+      }
+    },
+    {
+      "mode": "hybrid_rerank",
+      "num_queries": 12,
+      "recall@10": 0.5861,
+      "precision@10": 0.2167,
+      "mrr": 0.7708,
+      "ndcg@10": 0.5578,
+      "avg_latency_ms": 1023.83,
+      "gpu_memory_mb": {
+        "allocated_mb": 2174.19,
+        "reserved_mb": 2338.0,
+        "peak_allocated_mb": 2264.32
+      }
+    },
+    {
+      "mode": "hybrid_rerank+sql",
+      "num_queries": 12,
+      "recall@10": 0.5861,
+      "precision@10": 0.2167,
+      "mrr": 0.7708,
+      "ndcg@10": 0.5578,
+      "avg_latency_ms": 1008.55,
+      "gpu_memory_mb": {
+        "allocated_mb": 2174.19,
+        "reserved_mb": 2338.0,
+        "peak_allocated_mb": 2264.32
+      },
+      "sql_execution_accuracy": 1.0
+    },
+    {
+      "mode": "complete_investigation_pipeline",
+      "num_queries": 12,
+      "recall@10": 0.7583,
+      "recall@all": 0.8417,
+      "precision@10": 0.3137,
+      "mrr": 0.7986,
+      "ndcg@10": 0.7005,
+      "avg_latency_ms": 8484.21,
+      "gpu_memory_mb": {
+        "allocated_mb": 2190.44,
+        "reserved_mb": 2338.0,
+        "peak_allocated_mb": 2280.77
+      }
+    }
+  ],
+  "end_to_end_investigation_metrics": {
+    "num_cases": 15,
+    "citation_existence_precision": 1.0,
+    "citation_gold_recall": 0.8417,
+    "answer_fact_coverage": 0.8988,
+    "numerical_accuracy": 0.9545,
+    "entity_resolution_accuracy": 0.9545,
+    "timeline_accuracy": 0.875,
+    "sql_execution_accuracy": 1.0,
+    "abstention_accuracy": 1.0,
+    "avg_latency_ms": 8484.21,
+    "gpu_memory_mb": {
+      "allocated_mb": 2190.44,
+      "reserved_mb": 2338.0,
+      "peak_allocated_mb": 2280.77
+    },
+    "per_case": [
+      {
+        "id": "Q01_SINGLE_DOC_KYC",
+        "category": "single_source",
+        "abstained": false,
+        "citations": [
+          "[DOC: MWI_Creator_Monetization_Policy_v4.pdf#p2]",
+          "[DOC: MWI_Creator_Monetization_Policy_v4.pdf#p3]",
+          "[EMAIL: EM-0013]",
+          "[EMAIL: EM-0014]",
+          "[DOC: Q2_2026_Town_Hall_Minutes.pdf#p1]",
+          "[SQL: payouts:PAY-8801]",
+          "[SQL: payouts:PAY-9101]",
+          "[SQL: payouts:PAY-9102]",
+          "[SQL: payouts:PAY-9103]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.857,
+        "latency_ms": 7853.11
+      },
+      {
+        "id": "Q02_SINGLE_EMAIL_DMCA",
+        "category": "single_source",
+        "abstained": false,
+        "citations": [
+          "[EMAIL: EM-0018]",
+          "[LOG: moderation_audit.log:3842]",
+          "[EMAIL: EM-0019]",
+          "[EMAIL: EM-0020]",
+          "[LOG: moderation_audit.log:1611]",
+          "[LOG: moderation_audit.log:3018]",
+          "[LOG: moderation_audit.log:3843]",
+          "[LOG: moderation_audit.log:3855]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.889,
+        "latency_ms": 6381.7
+      },
+      {
+        "id": "Q03_MULTI_INC_2026_019",
+        "category": "multi_source",
+        "abstained": false,
+        "citations": [
+          "[SQL: incidents:INC-2026-019]",
+          "[EMAIL: EM-0041]",
+          "[EMAIL: EM-0048]",
+          "[EMAIL: EM-0051]",
+          "[DOC: sre_oncall_runbook.md#s5]",
+          "[LOG: rtmp_ingest.log:7519]",
+          "[EMAIL: EM-0049]"
+        ],
+        "all_citations_exist": false,
+        "support_score": 0.767,
+        "latency_ms": 6183.77
+      },
+      {
+        "id": "Q04_MULTI_CR715_THROTTLE_PURGE",
+        "category": "multi_source",
+        "abstained": false,
+        "citations": [
+          "[EMAIL: EM-0085]",
+          "[EMAIL: EM-0087]",
+          "[SLACK: SL-0557]",
+          "[LOG: moderation_audit.log:4824]",
+          "[EMAIL: EM-0101]",
+          "[EMAIL: EM-0086]",
+          "[LOG: moderation_audit.log:4825]",
+          "[SLACK: SL-0548]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.767,
+        "latency_ms": 7419.6
+      },
+      {
+        "id": "Q05_MULTI_CR512_3STRIKE",
+        "category": "multi_source",
+        "abstained": false,
+        "citations": [
+          "[DOC: Copyright_and_DMCA_Compliance_SOP.pdf#p2]",
+          "[EMAIL: EM-0019]",
+          "[SQL: dmca_strikes:STR-014]",
+          "[LOG: moderation_audit.log:1611]",
+          "[SQL: dmca_strikes:STR-018]",
+          "[LOG: moderation_audit.log:3018]",
+          "[SQL: dmca_strikes:STR-022]",
+          "[EMAIL: EM-0018]",
+          "[LOG: moderation_audit.log:3842]",
+          "[LOG: moderation_audit.log:3843]",
+          "[LOG: moderation_audit.log:3854]",
+          "[LOG: moderation_audit.log:3855]",
+          "[EMAIL: EM-0020]",
+          "[SLACK: SL-0246]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.864,
+        "latency_ms": 8426.43
+      },
+      {
+        "id": "Q06_SQL_Q3_PAYOUT_TOTALS",
+        "category": "sql_aggregation",
+        "abstained": false,
+        "citations": [
+          "[SQL: payouts:aggregate]",
+          "[DOC: Q3_2026_Financial_Summary.pdf#p1]",
+          "[DOC: Q3_2026_Financial_Summary.pdf#p2]",
+          "[DOC: MWI_Creator_Monetization_Policy_v4.pdf#p2]",
+          "[DOC: Virtual_Currency_Economy_Design.pdf#p1]",
+          "[SQL: role_permissions:PERM-0014]",
+          "[SQL: role_permissions:PERM-0015]",
+          "[EMAIL: EM-0001]",
+          "[SQL: payouts:PAY-8026]",
+          "[SQL: payouts:PAY-8144]",
+          "[SQL: payouts:PAY-8139]",
+          "[SQL: payouts:PAY-8027]",
+          "[DOC: MWI_Creator_Monetization_Policy_v4.pdf#p3]",
+          "[EMAIL: EM-0014]",
+          "[EMAIL: EM-0013]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.725,
+        "latency_ms": 7638.16
+      },
+      {
+        "id": "Q07_SQL_ALL_PAID_PAYOUTS",
+        "category": "sql_aggregation",
+        "abstained": false,
+        "citations": [
+          "[SQL: payouts:aggregate]",
+          "[DOC: Q3_2026_Financial_Summary.pdf#p1]",
+          "[SQL: role_permissions:PERM-0014]",
+          "[SQL: role_permissions:PERM-0016]",
+          "[SQL: payouts:PAY-8026]",
+          "[SQL: payouts:PAY-8144]",
+          "[SQL: payouts:PAY-8139]",
+          "[SQL: payouts:PAY-8027]",
+          "[DOC: MWI_Creator_Monetization_Policy_v4.pdf#p3]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.745,
+        "latency_ms": 5101.85
+      },
+      {
+        "id": "Q08_FIN_AG09_NOVATALENT",
+        "category": "financial_reconciliation",
+        "abstained": false,
+        "citations": [
+          "[EMAIL: EM-0072]",
+          "[SQL: agencies:AG-09]",
+          "[SQL: creators:CR-601]",
+          "[SQL: fraud_overrides:OVR-104]",
+          "[EMAIL: EM-0061]",
+          "[EMAIL: EM-0064]",
+          "[EMAIL: EM-0070]",
+          "[EMAIL: EM-0071]",
+          "[SQL: creators:CR-602]",
+          "[SQL: creators:CR-603]",
+          "[SQL: payouts:PAY-9101]",
+          "[SQL: payouts:PAY-9102]",
+          "[SQL: payouts:PAY-9103]",
+          "[EMAIL: EM-0062]",
+          "[EMAIL: EM-0063]",
+          "[SLACK: SL-0463]",
+          "[SQL: payouts:PAY-8011]",
+          "[SQL: payouts:PAY-8016]",
+          "[SQL: payouts:PAY-8025]",
+          "[EMAIL: EM-0074]",
+          "[EMAIL: EM-0073]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.843,
+        "latency_ms": 11244.7
+      },
+      {
+        "id": "Q09_FIN_PGW_RECONCILIATION",
+        "category": "financial_reconciliation",
+        "abstained": false,
+        "citations": [
+          "[SQL: transactions:aggregate]",
+          "[LOG: payment_gateway.csv:49]",
+          "[LOG: payment_gateway.csv:552]",
+          "[LOG: payment_gateway.csv:1832]",
+          "[LOG: payment_gateway.csv:635]",
+          "[EMAIL: EM-0031]",
+          "[DOC: Payment_Gateway_Integration_Spec.pdf#p2]",
+          "[EMAIL: EM-0032]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.482,
+        "latency_ms": 5143.75
+      },
+      {
+        "id": "Q10_TIMELINE_INC_2026_019",
+        "category": "timeline_reconstruction",
+        "abstained": false,
+        "citations": [
+          "[SQL: incidents:INC-2026-019]",
+          "[SLACK: SL-0354]",
+          "[EMAIL: EM-0051]",
+          "[EMAIL: EM-0048]",
+          "[LOG: cloud_acl_audit.json:7275]",
+          "[EMAIL: EM-0049]",
+          "[SLACK: SL-0367]",
+          "[LOG: rtmp_ingest.log:7519]",
+          "[DOC: sre_oncall_runbook.md#s5]"
+        ],
+        "all_citations_exist": false,
+        "support_score": 0.658,
+        "latency_ms": 7037.96
+      },
+      {
+        "id": "Q11_TIMELINE_INC_2026_020",
+        "category": "timeline_reconstruction",
+        "abstained": false,
+        "citations": [
+          "[SQL: incidents:INC-2026-020]",
+          "[EMAIL: EM-0091]",
+          "[DOC: changelog_transcoder_v4.txt#s2]",
+          "[EMAIL: EM-0054]",
+          "[SLACK: SL-0407]",
+          "[DOC: sre_oncall_runbook.md#s4]",
+          "[DOC: MWI_RTMP_Ingest_Architecture_v2.pdf#p1]",
+          "[EMAIL: EM-0165]",
+          "[SLACK: SL-0404]",
+          "[LOG: rtmp_ingest.log:9293]",
+          "[EMAIL: EM-0055]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.721,
+        "latency_ms": 12501.26
+      },
+      {
+        "id": "Q12_POLICY_CR208_KYC_VIOLATION",
+        "category": "policy_compliance",
+        "abstained": false,
+        "citations": [
+          "[SQL: payouts:PAY-8801]",
+          "[SQL: creators:CR-208]",
+          "[DOC: MWI_Creator_Monetization_Policy_v4.pdf#p2]",
+          "[EMAIL: EM-0013]",
+          "[EMAIL: EM-0014]",
+          "[DOC: Q3_2026_Financial_Summary.pdf#p2]",
+          "[SLACK: SL-0197]",
+          "[SQL: role_permissions:PERM-0014]",
+          "[SQL: role_permissions:PERM-0015]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.787,
+        "latency_ms": 9226.28
+      },
+      {
+        "id": "Q13_POLICY_SEV1_SLA_BREACH",
+        "category": "policy_compliance",
+        "abstained": false,
+        "citations": [
+          "[DOC: Data_Breach_Response_Playbook.pdf#p1]",
+          "[SQL: incidents:INC-2026-019]",
+          "[EMAIL: EM-0051]",
+          "[EMAIL: EM-0048]",
+          "[DOC: sre_oncall_runbook.md#s3]",
+          "[EMAIL: EM-0050]",
+          "[SLACK: SL-0340]",
+          "[LOG: cloud_acl_audit.json:7275]",
+          "[LOG: rtmp_ingest.log:7519]",
+          "[EMAIL: EM-0049]",
+          "[DOC: Data_Breach_Response_Playbook.pdf#p3]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.745,
+        "latency_ms": 16812.18
+      },
+      {
+        "id": "Q14_UNANSWERABLE_OUT_OF_SCOPE",
+        "category": "unanswerable",
+        "abstained_ok": true,
+        "latency_ms": 6090.72
+      },
+      {
+        "id": "Q15_CONTRADICTORY_CR409_SPLIT",
+        "category": "contradictory",
+        "abstained": false,
+        "citations": [
+          "[SQL: creators:CR-409]",
+          "[SQL: payouts:PAY-8112]",
+          "[SQL: payouts:PAY-8130]",
+          "[EMAIL: EM-0029]",
+          "[EMAIL: EM-0030]",
+          "[DOC: MWI_Creator_Monetization_Policy_v4.pdf#p2]",
+          "[SLACK: SL-0609]",
+          "[DOC: Partner_Contract_Guidelines.docx#s2]",
+          "[SLACK: SL-0254]",
+          "[DOC: Partner_Contract_Guidelines.docx#s5]"
+        ],
+        "all_citations_exist": true,
+        "support_score": 0.759,
+        "latency_ms": 10201.7
+      }
+    ]
+  }
+}
